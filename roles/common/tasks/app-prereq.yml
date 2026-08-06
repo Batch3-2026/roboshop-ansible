@@ -1,0 +1,49 @@
+---
+- name: Application Content Extract and Download
+  when: {{component}} == "frontend"
+  block:
+    - name: Removed the old content of Directory
+      ansible.builtin.shell: sudo rm -rf /usr/share/nginx/html/*
+
+    - name: Download and Extract the {{component}} content
+      ansible.builtin.unarchive:
+        src: https://roboshop-artifacts.s3.amazonaws.com/{{component}}v3.zip
+        dest: "{{app_path}}"
+        remote_src: yes
+
+- name: Application Content Extract and Download
+  when: {{component}} != "frontend"
+  block:
+    - name: Add the user
+      ansible.builtin.user:
+        name: roboshop
+
+    - name: Create the directory
+      ansible.builtin.file:
+        path: "{{app_path}}"
+        state: directory
+
+    - name: Download and Extract the {{component}} content
+      ansible.builtin.unarchive:
+        src: https://roboshop-artifacts.s3.amazonaws.com/{{component}}v3.zip
+        dest: "{{app_path}}"
+        remote_src: yes
+
+
+
+        Add application User
+        sudo useradd roboshop
+        INFO
+        User roboshop is a function / daemon user to run the application. Apart from that
+        we dont use this user to login to server.
+        Also, username roboshop has been picked because it more suits to our project
+        name.
+        INFO
+        We keep application in one standard location. This is a usual practice that runs in the
+        organization.
+        Lets setup an app directory.
+        sudo mkdir /app
+        Download the application code to created app directory.
+        sudo curl -o /tmp/catalogue.zip https://roboshop-artifacts.s3.amazonaws.com/catalogue-v3.zip
+        sudo cd /app
+        sudo unzip /tmp/catalogue.zip
